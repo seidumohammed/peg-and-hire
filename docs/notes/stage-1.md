@@ -47,7 +47,7 @@ The GitHub check on 26 December 2026 then ran the real Docker image with a limit
 
 | Processor | Ready after | Memory in use |
 |---|---|---|
-| A tenth of one | 39 s | 190 MB |
+| A tenth of one | 39 s, then 51 s in a second run | 190 MB |
 | Two | 3 s | 193 MB, and 203 MB after the browser tests |
 
 The database was beside the server in this check. The live one is reached over the internet and may be asleep, so a live start can take longer.

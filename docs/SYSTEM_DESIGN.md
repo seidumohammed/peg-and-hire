@@ -222,7 +222,7 @@ Three tasks happen before a shop is known, or for all shops: sign-in, finding a 
 | A database change is faulty | Short interruption | Changes only add things first. Old columns are removed in a later release |
 | Data is deleted by mistake | Up to 1 hour of work may need repeating | Point-in-time restore. A weekly export is the second copy |
 
-**To confirm in stage 1:** how far back Neon can restore on the chosen plan. If only the weekly export were available, up to 7 days could be lost and target Q5 would not be met.
+**Confirmed in stage 1:** the free Neon plan can restore to any moment in the last 6 hours. A mistake noticed later needs the weekly export, so up to 7 days could be lost. A paid plan with a longer window is needed before real shops depend on it.
 
 ## 12. Deployment and release
 
@@ -239,7 +239,7 @@ Three tasks happen before a shop is known, or for all shops: sign-in, finding a 
 | Test | Automatic, created for each run and then removed | Made-up |
 | Live | Real shops | Real, never copied to the other two |
 
-**Limits of the free plans:** Render's free server has 512 MB, sleeps after 15 minutes and takes about a minute to wake. Our own start took 39 seconds in a test with the same processor limit. Neon's free database allows 100 compute hours a month and rests after 5 minutes. Targets Q2 and Q3 cannot be met on these plans.
+**Limits of the free plans:** Render's free server has 512 MB, sleeps after 15 minutes and takes about a minute to wake. Our own start took 39 to 51 seconds in tests with the same processor limit. Neon's free database allows 100 compute hours a month and rests after 5 minutes. Targets Q2 and Q3 cannot be met on these plans.
 
 ## 13. Watching the system
 

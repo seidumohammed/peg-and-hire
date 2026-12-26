@@ -47,4 +47,6 @@ GitHub runs all of these for every push. It also starts the real Docker image wi
 | `OWNER_PASSWORD` | Password of `peg_owner`, which only applies database changes |
 | `SIGN_UPS_PER_HOUR` | Sign-ups allowed from one internet address. Leave empty for 20 |
 
-`server/db/init.sql` creates the two users. Never let the website connect as the owner.
+`server/db/init.sql` creates the two users. Never let the website connect as the owner. On Neon, create them with SQL and not on the Roles page, because users made there can skip row security.
+
+On Render, choose Docker, the Frankfurt region and the health check path `/actuator/health/readiness`. That path does not touch the database, so Neon can sleep.
