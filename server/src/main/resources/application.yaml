@@ -47,6 +47,11 @@ server:
   compression:
     enabled: true
   forward-headers-strategy: native
+  tomcat:
+    remoteip:
+      # The header that holds the visitor's own address. Limits on tries depend on it.
+      # It must be one that the host sets itself, so a visitor cannot fake it.
+      remote-ip-header: ${VISITOR_ADDRESS_HEADER:X-Forwarded-For}
   servlet:
     session:
       cookie:

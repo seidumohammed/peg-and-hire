@@ -6,6 +6,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import tools.jackson.databind.JsonNode;
@@ -32,6 +33,8 @@ class Browser {
     private final HttpClient http = HttpClient.newBuilder().cookieHandler(cookies).build();
     private final String base;
     boolean sendCsrf = true;
+    /** Extra headers, such as those a hosting company adds. */
+    final Map<String, String> headers = new HashMap<>();
 
     Browser(int port) {
         this.base = "http://127.0.0.1:" + port;
@@ -110,6 +113,7 @@ class Browser {
                 .method(method, body == null ? HttpRequest.BodyPublishers.noBody()
                         : HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body)))
                 .header("Content-Type", "application/json");
+        headers.forEach(request::header);
         String token = cookie("XSRF-TOKEN");
         if (sendCsrf && token != null) {
             request.header("X-XSRF-TOKEN", token);

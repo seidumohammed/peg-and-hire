@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
@@ -136,6 +137,24 @@ class AccountsTest {
             assertThat(signIn(browser, email, "wrong")).isEqualTo(401);
         }
         assertThat(signIn(browser, email, Browser.PASSWORD)).isEqualTo(429);
+    }
+
+    @Test
+    void limitsCountEachVisitorAndIgnoreAFakedAddress() {
+        var visitor = new Browser(port);
+        visitor.headers.put("CF-Connecting-IP", "203.0.113." + (1 + new Random().nextInt(250)));
+        for (int i = 0; i < 60; i++) {
+            visitor.headers.put("X-Forwarded-For", "198.51.100." + i);
+            assertThat(openInvitation(visitor)).isEqualTo(404);
+        }
+        assertThat(openInvitation(visitor)).isEqualTo(429);
+
+        visitor.headers.put("CF-Connecting-IP", "192.0.2." + (1 + new Random().nextInt(250)));
+        assertThat(openInvitation(visitor)).isEqualTo(404);
+    }
+
+    private static int openInvitation(Browser browser) {
+        return browser.post("/api/auth/invitation", Map.of("token", "unknown")).status();
     }
 
     @Test

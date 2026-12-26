@@ -10,6 +10,9 @@ services:
     # Does not touch the database, so the database can sleep.
     healthCheckPath: /actuator/health/readiness
     envVars:
+      # Render is behind Cloudflare, which puts the visitor's address here.
+      - key: VISITOR_ADDRESS_HEADER
+        value: CF-Connecting-IP
       - key: DATABASE_URL
         sync: false
       - key: DATABASE_PASSWORD

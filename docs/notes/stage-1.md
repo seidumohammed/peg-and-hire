@@ -34,6 +34,16 @@ The shop is set at the start of each transaction and ends with it, so the next u
 
 **Fix:** the server runs each saved query once before it reports that it is ready.
 
+## Limits that counted the wrong address
+
+**Seen:** all tests passed, but on the live site two sign-ups from one computer were counted under two addresses, and neither was that computer's.
+
+**Cause:** Render is behind Cloudflare. The usual header led to a Cloudflare server and not to the visitor.
+
+**Fix:** the header is now a setting, and on Render it is the one Cloudflare writes itself. A test proves that a faked address in the usual header changes nothing.
+
+**Lesson:** anything that depends on the visitor's address must be checked on the real host.
+
 ## Start time and memory
 
 A free Render server has 512 MB and a tenth of a processor. Processor time therefore matters more than the start time on a laptop.

@@ -45,6 +45,7 @@ GitHub runs all of these for every push. It also starts the real Docker image wi
 | `DATABASE_URL` | `jdbc:postgresql://host/database?sslmode=require` |
 | `DATABASE_PASSWORD` | Password of `peg_app`, the limited user the website connects as |
 | `OWNER_PASSWORD` | Password of `peg_owner`, which only applies database changes |
+| `VISITOR_ADDRESS_HEADER` | Header in which the host puts the visitor's address. `CF-Connecting-IP` on Render. Without it, limits count the wrong address |
 | `SIGN_UPS_PER_HOUR` | Sign-ups allowed from one internet address. Leave empty for 20 |
 
 `server/db/init.sql` creates the two users. Never let the website connect as the owner. On Neon, create them with SQL and not on the Roles page, because users made there can skip row security.
