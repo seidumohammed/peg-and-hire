@@ -43,6 +43,13 @@ A free Render server has 512 MB and a tenth of a processor. Processor time there
 | Start time | 7.1 to 12.4 s | 3.3 to 3.8 s |
 | Processor time | 11.0 to 15.6 s | 7.4 to 8.4 s |
 
-Memory in use was about 280 MB, with 380 MB reserved, so it should fit in 512 MB. At a tenth of a processor, 8 seconds of work takes about 80 seconds, so a sleeping free server would need over a minute to wake. These are estimates until the GitHub check measures the real image.
+The GitHub check on 26 December 2026 then ran the real Docker image with a limit of 512 MB:
+
+| Processor | Ready after | Memory in use |
+|---|---|---|
+| A tenth of one | 39 s | 190 MB |
+| Two | 3 s | 193 MB, and 203 MB after the browser tests |
+
+The database was beside the server in this check. The live one is reached over the internet and may be asleep, so a live start can take longer.
 
 The cache is prepared while the Docker image is built. No database exists then, so a separate `training` profile starts the application without one.

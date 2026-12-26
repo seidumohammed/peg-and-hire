@@ -239,7 +239,7 @@ Three tasks happen before a shop is known, or for all shops: sign-in, finding a 
 | Test | Automatic, created for each run and then removed | Made-up |
 | Live | Real shops | Real, never copied to the other two |
 
-**Limits of the free plans:** Render's free server has 512 MB, sleeps after 15 minutes and takes about a minute to wake. Our own start adds an estimated 80 seconds to that. Neon's free database allows 100 compute hours a month and rests after 5 minutes. Targets Q2 and Q3 cannot be met on these plans.
+**Limits of the free plans:** Render's free server has 512 MB, sleeps after 15 minutes and takes about a minute to wake. Our own start took 39 seconds in a test with the same processor limit. Neon's free database allows 100 compute hours a month and rests after 5 minutes. Targets Q2 and Q3 cannot be met on these plans.
 
 ## 13. Watching the system
 
@@ -285,7 +285,7 @@ Each row records what was chosen, what was not, and the price we pay.
 
 | Risk or question | Plan |
 |---|---|
-| Java may not fit in 512 MB | Measured on a laptop with production limits: about 280 MB in use, 380 MB reserved. The GitHub check confirms it with the real image |
+| Java may not fit in 512 MB | Answered in stage 1: the real image used 203 MB after the browser tests. Measured again as features are added |
 | Free rivals already offer the basics | Speak to at least three shops after stage 3 |
 | Automatic unit choice can leave gaps | Staff move bookings by hand first, and stage 7 adds rearranging |
 | A clock change makes a day 23 or 25 hours long | Decide in stage 3 and test both days |

@@ -1,6 +1,6 @@
 # Peg & Hire: equipment rental system
 
-Status: approved on 26 December 2026. Stage 1 is built on this computer and is not live yet.
+Status: approved on 26 December 2026. Stage 1 is built, on GitHub and passing its checks. It is not live yet.
 
 Peg & Hire helps a small shop that hires out equipment. Staff see what is free, book it, hand it over, take it back and settle the deposit. Customers can ask for a booking on the shop's own page.
 
@@ -111,7 +111,7 @@ Exact versions are in `server/pom.xml` and `web/package-lock.json`.
 
 | Step | Server | Database | Monthly cost |
 |---|---|---|---|
-| While building | Render free: 512 MB, sleeps after 15 minutes, estimated 1 to 2.5 minutes to wake | Neon free: 1 GB | $0 |
+| While building | Render free: 512 MB, sleeps after 15 minutes, estimated 40 seconds to 2 minutes to wake | Neon free: 1 GB | $0 |
 | Always on | Render $7 plan: still 512 MB | Neon free or pay for use | From $7 |
 | Real customers | Render $25 plan: 2 GB | Neon pay for use | From $25, plus database use |
 
