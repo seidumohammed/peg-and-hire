@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: peg-and-hire
+  config:
+    import: "optional:file:${user.home}/.peg-and-hire/local.properties"
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://127.0.0.1:5442/pegandhire}
+    username: ${DATABASE_USER:peg_app}
+    password: ${DATABASE_PASSWORD:${peg.app-password:}}
+    hikari:
+      maximum-pool-size: 8
+      # No idle connections and no keep-alive, so a hosted database can sleep.
+      minimum-idle: 0
+      idle-timeout: 60000
+      keepalive-time: 0
+      connection-timeout: 15000
+  flyway:
+    # The owner changes tables. The website itself never connects as the owner.
+    url: ${spring.datasource.url}
+    user: ${OWNER_USER:peg_owner}
+    password: ${OWNER_PASSWORD:${peg.owner-password:}}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  session:
+    timeout: 12h
+    jdbc:
+      initialize-schema: never
+      # The default runs every minute and would keep a hosted database awake.
+      cleanup-cron: "0 17 3 * * *"
+  mvc:
+    problemdetails:
+      enabled: true
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      enabled: false
+
+server:
+  port: ${PORT:8120}
+  shutdown: graceful
+  compression:
+    enabled: true
+  forward-headers-strategy: native
+  servlet:
+    session:
+      cookie:
+        name: peg_session
+        http-only: true
+        same-site: lax
+        secure: ${SECURE_COOKIES:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS:false}
+
+peg:
+  # From one internet address. The browser tests raise it.
+  sign-ups-per-hour: ${SIGN_UPS_PER_HOUR:20}

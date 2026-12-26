@@ -1,0 +1,47 @@
+@import 'tailwindcss';
+
+/* The only place colours and fonts are defined. */
+@theme {
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --color-ink: #1d1f1c;
+  --color-quiet: #5a5d55;
+  --color-paper: #f6f2ea;
+  --color-line: #d9d4c8;
+  --color-field: #7f8278;
+  --color-brand: #1f5a3c;
+  --color-brand-dark: #17452e;
+  --color-free: #1f5a3c;
+  --color-free-soft: #e2f0e6;
+  --color-late: #a3271f;
+  --color-late-soft: #fbe5e2;
+  --color-idle: #5a5d55;
+  --color-idle-soft: #ece8df;
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* The pegboard: evenly spaced holes, used once, beside the sign-in form. */
+.pegboard {
+  background-color: #e9e2d3;
+  background-image: radial-gradient(circle, #c9bfa9 2.5px, transparent 3px);
+  background-size: 28px 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,112 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OWNER_PASSWORD: owner-for-checks-only
+  DATABASE_PASSWORD: app-for-checks-only
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services: &database
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: checks-only
+        ports: ["5442:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: maven
+      - name: Create the database users
+        run: &users >-
+          PGPASSWORD=checks-only psql -h 127.0.0.1 -p 5442 -U postgres -v ON_ERROR_STOP=1
+          -v owner_password="$OWNER_PASSWORD" -v app_password="$DATABASE_PASSWORD" -f server/db/init.sql
+      - name: Server tests
+        working-directory: server
+        run: sh ./mvnw -B -ntp test
+
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-fund --no-audit
+        working-directory: web
+      - run: npm test
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+
+  # Runs the real image with the limits of a small server, then the browser tests against it.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services: *database
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create the database users
+        run: *users
+      - run: docker build -t peg-and-hire .
+      - name: Start with 512 MB and a tenth of a processor
+        run: |
+          start() {
+            docker run -d --name "$1" --network host --memory=512m --memory-swap=512m --cpus="$2" \
+              -e DATABASE_URL=jdbc:postgresql://127.0.0.1:5442/pegandhire \
+              -e DATABASE_PASSWORD -e OWNER_PASSWORD -e SECURE_COOKIES=false \
+              -e SIGN_UPS_PER_HOUR=1000 peg-and-hire > /dev/null
+            local begin=$(date +%s)
+            until curl -sf -o /dev/null localhost:8120/actuator/health; do
+              if [ "$(docker inspect -f '{{.State.Running}}' "$1")" != true ] \
+                || [ $(( $(date +%s) - begin )) -gt 400 ]; then docker logs "$1"; exit 1; fi
+              sleep 1
+            done
+            echo "$1: ready after $(( $(date +%s) - begin )) s with $2 processor, memory $(docker stats --no-stream --format '{{.MemUsage}}' "$1")" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+          start small 0.1
+          docker rm -f small > /dev/null
+          start normal 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Browser tests
+        working-directory: web
+        env:
+          BASE_URL: http://localhost:8120
+        run: |
+          npm ci --no-fund --no-audit
+          npx playwright install --with-deps chromium
+          npm run e2e
+      - name: Memory after the browser tests
+        if: always()
+        run: |
+          echo "After the tests: $(docker stats --no-stream --format '{{.MemUsage}}' normal)" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker logs normal 2>&1 | grep -E "ERROR|WARN" || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-tests
+          path: web/test-results
