@@ -32,11 +32,14 @@ test.beforeEach(({ page }) => {
 
 test('an owner sets up a shop and adds equipment', async ({ page }) => {
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Every tool you hire out, in one list' })).toBeVisible();
+  await expect(page.getByText('You cannot take bookings yet.')).toBeVisible();
+  await checkPage(page);
   await page.getByRole('link', { name: 'Set up your shop' }).click();
   await expect(page.getByRole('heading', { name: 'Set up your shop' })).toBeVisible();
   await checkPage(page);
   await signUp(page);
-  await expect(page.getByText('No equipment yet')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'First steps' })).toBeVisible();
   await checkPage(page);
 
   await page.getByRole('button', { name: 'Add equipment' }).click();
@@ -49,17 +52,18 @@ test('an owner sets up a shop and adds equipment', async ({ page }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Add equipment' }).click();
   await expect(page.getByRole('heading', { name: '18V hammer drill' })).toBeVisible();
   await expect(page.getByText('£50.00')).toBeVisible();
+  await expect(page.getByText('Own 3 of these? Add 3 items')).toBeVisible();
 
   for (const code of ['drl-014', 'DRL-015']) {
-    await page.getByRole('button', { name: 'Add unit' }).click();
+    await page.getByRole('button', { name: 'Add item' }).click();
     await page.getByLabel('Code').fill(code);
-    await page.getByRole('dialog').getByRole('button', { name: 'Add unit' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Add item' }).click();
     await expect(page.getByRole('button', { name: `Edit ${code.toUpperCase()}` })).toBeVisible();
   }
-  await page.getByRole('button', { name: 'Add unit' }).click();
+  await page.getByRole('button', { name: 'Add item' }).click();
   await page.getByLabel('Code').fill('DRL-014');
-  await page.getByRole('dialog').getByRole('button', { name: 'Add unit' }).click();
-  await expect(page.getByText('Another unit already uses this code.').first()).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Add item' }).click();
+  await expect(page.getByText('Another item already uses this code.').first()).toBeVisible();
   await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: 'Edit DRL-015' }).click();
@@ -71,6 +75,15 @@ test('an owner sets up a shop and adds equipment', async ({ page }) => {
   await expect(page.getByText('Retired')).toBeVisible();
   await page.getByRole('main').getByRole('link', { name: 'Equipment' }).click();
   await expect(page.getByText('1 of 2 in service')).toBeVisible();
+
+  // Two steps are done, so the third is offered. Hiding the card lasts.
+  await expect(page.getByRole('link', { name: 'Go to staff' })).toBeVisible();
+  await checkPage(page);
+  await page.getByRole('button', { name: 'Hide first steps' }).click();
+  await expect(page.getByRole('heading', { name: 'First steps' })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText('1 of 2 in service')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'First steps' })).toHaveCount(0);
 });
 
 test('an invited person joins, sees equipment and is signed out when removed', async ({ page, browser }) => {
@@ -94,6 +107,7 @@ test('an invited person joins, sees equipment and is signed out when removed', a
   await expect(other.getByRole('heading', { name: 'Equipment', exact: true })).toBeVisible();
   await expect(other.getByRole('button', { name: 'Add equipment' })).toHaveCount(0);
   await expect(other.getByRole('link', { name: 'Staff' })).toHaveCount(0);
+  await expect(other.getByRole('heading', { name: 'First steps' })).toHaveCount(0);
 
   await page.reload();
   await page.getByRole('button', { name: 'Remove Kofi Boateng' }).click();

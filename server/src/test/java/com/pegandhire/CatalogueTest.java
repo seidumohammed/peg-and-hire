@@ -52,7 +52,7 @@ class CatalogueTest {
                 "depositMinor", 0));
 
         assertThat(sameCode.status()).isEqualTo(409);
-        assertThat(sameCode.field("code")).isEqualTo("Another unit already uses this code.");
+        assertThat(sameCode.field("code")).isEqualTo("Another item already uses this code.");
         assertThat(sameName.status()).isEqualTo(409);
         assertThat(sameName.field("name")).isNotBlank();
 

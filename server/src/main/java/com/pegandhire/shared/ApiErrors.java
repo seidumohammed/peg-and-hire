@@ -23,7 +23,7 @@ class ApiErrors extends ResponseEntityExceptionHandler {
     private static final Map<String, String[]> RULES = Map.of(
             "staff_email_unique", new String[] {"email", "This email already has an account."},
             "model_name_unique", new String[] {"name", "You already have equipment with this name."},
-            "unit_code_unique", new String[] {"code", "Another unit already uses this code."});
+            "unit_code_unique", new String[] {"code", "Another item already uses this code."});
 
     @ExceptionHandler
     ProblemDetail refused(Refused refused) {

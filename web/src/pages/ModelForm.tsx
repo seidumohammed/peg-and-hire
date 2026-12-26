@@ -39,16 +39,15 @@ export function ModelForm({ model, currency, onSaved }: { model?: Model; currenc
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
       <Problem error={save.error} />
-      <Field label="Name" hint="What a customer asks for, such as 18V hammer drill." value={form.name} error={wrong.name}
+      <Field label="Name" hint="The type a customer asks for, such as 18V hammer drill. You add each one you own in the next step." value={form.name} error={wrong.name}
         onChange={(e) => setForm({ ...form, name: e.target.value })} />
       <TextArea label="Description (optional)" value={form.description} error={wrong.description}
         onChange={(e) => setForm({ ...form, description: e.target.value })} />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field label={`Deposit (${currency})`} inputMode="decimal" value={form.deposit} error={wrong.depositMinor}
-          onChange={(e) => setForm({ ...form, deposit: e.target.value })} />
-        <Field label="Minutes between hires" inputMode="numeric" value={form.prepMinutes} error={wrong.prepMinutes}
-          onChange={(e) => setForm({ ...form, prepMinutes: e.target.value })} />
-      </div>
+      <Field label={`Deposit (${currency})`} inputMode="decimal" value={form.deposit} error={wrong.depositMinor}
+        onChange={(e) => setForm({ ...form, deposit: e.target.value })} />
+      <Field label="Preparation time in minutes" hint="Time you need to clean and check it before the next customer. Use 0 for none."
+        inputMode="numeric" value={form.prepMinutes} error={wrong.prepMinutes}
+        onChange={(e) => setForm({ ...form, prepMinutes: e.target.value })} />
       <Button type="submit" className="w-full" disabled={save.isPending}>
         {save.isPending ? 'Saving…' : model ? 'Save changes' : 'Add equipment'}
       </Button>

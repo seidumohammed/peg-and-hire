@@ -57,7 +57,7 @@ function UnitForm({ modelId, unit, onSaved }: { modelId: string; unit?: Unit; on
         </Select>
       )}
       <Button type="submit" className="w-full" disabled={save.isPending}>
-        {save.isPending ? 'Saving…' : unit ? 'Save changes' : 'Add unit'}
+        {save.isPending ? 'Saving…' : unit ? 'Save changes' : 'Add item'}
       </Button>
     </form>
   );
@@ -96,15 +96,18 @@ export function ModelPage() {
       </div>
       <dl className="flex flex-wrap gap-x-12 gap-y-4">
         <div><dt className="text-quiet">Deposit</dt><dd className="font-mono text-lg">{showMoney(model.depositMinor, me.shop.currency)}</dd></div>
-        <div><dt className="text-quiet">Time between hires</dt><dd className="text-lg">{model.prepMinutes === 1 ? '1 minute' : `${model.prepMinutes} minutes`}</dd></div>
+        <div><dt className="text-quiet">Preparation time</dt><dd className="text-lg">{model.prepMinutes === 0 ? 'None' : model.prepMinutes === 1 ? '1 minute' : `${model.prepMinutes} minutes`}</dd></div>
       </dl>
-      <section aria-labelledby="units" className="space-y-4">
+      <section aria-labelledby="items" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="units" className="text-xl font-semibold">Units</h2>
-          {owner && <Button onClick={() => setOpen('new')}><Plus aria-hidden className="size-5" /> Add unit</Button>}
+          <h2 id="items" className="text-xl font-semibold">Items</h2>
+          {owner && <Button onClick={() => setOpen('new')}><Plus aria-hidden className="size-5" /> Add item</Button>}
         </div>
         {model.units.length === 0 ? (
-          <Empty title="No units yet">Each unit is one item you can hire out, with its own code.</Empty>
+          <Empty title="No items yet">
+            {owner ? 'Own 3 of these? Add 3 items, each with its own code, such as DRL-001, DRL-002 and DRL-003.'
+              : 'The shop owner has not added any items yet.'}
+          </Empty>
         ) : (
           <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
             {model.units.map((unit) => (
@@ -127,10 +130,10 @@ export function ModelPage() {
       <Dialog open={open === 'model'} onClose={() => setOpen(null)} title="Edit equipment">
         <ModelForm model={model} currency={me.shop.currency} onSaved={saved} />
       </Dialog>
-      <Dialog open={open === 'new'} onClose={() => setOpen(null)} title="Add unit">
+      <Dialog open={open === 'new'} onClose={() => setOpen(null)} title="Add item">
         <UnitForm modelId={id} onSaved={saved} />
       </Dialog>
-      <Dialog open={typeof open === 'object' && open !== null} onClose={() => setOpen(null)} title="Edit unit">
+      <Dialog open={typeof open === 'object' && open !== null} onClose={() => setOpen(null)} title="Edit item">
         {typeof open === 'object' && open && <UnitForm modelId={id} unit={open} onSaved={saved} />}
       </Dialog>
     </div>

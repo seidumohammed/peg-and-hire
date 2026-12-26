@@ -296,7 +296,7 @@ Each row records what was chosen, what was not, and the price we pay.
 | Word | Meaning |
 |---|---|
 | Model | A type of equipment a customer chooses, such as "18V hammer drill" |
-| Unit | One physical item, such as DRL-014 |
+| Unit | One physical item, such as DRL-014. The screens say "item", because it is easier to understand |
 | Hold | A unit kept for 15 minutes while a booking is being made |
 | Handover | The moment an item leaves the shop, and later returns |
 | Transaction | A group of changes that is saved completely or not at all |

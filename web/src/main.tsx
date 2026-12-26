@@ -16,6 +16,7 @@ import { ModelPage } from './pages/Model';
 import { SignInPage } from './pages/SignIn';
 import { SignUpPage } from './pages/SignUp';
 import { StaffPage } from './pages/Staff';
+import { WelcomePage } from './pages/Welcome';
 
 const queries = new QueryClient({
   defaultOptions: {
@@ -30,6 +31,7 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queries}>
       <BrowserRouter>
         <Routes>
+          <Route path="/" element={<WelcomePage />} />
           <Route path="/sign-in" element={<SignInPage />} />
           <Route path="/sign-up" element={<SignUpPage />} />
           <Route path="/join" element={<JoinPage />} />
@@ -38,7 +40,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/equipment/:id" element={<ModelPage />} />
             <Route path="/staff" element={<StaffPage />} />
           </Route>
-          <Route path="*" element={<Navigate to="/equipment" replace />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>
