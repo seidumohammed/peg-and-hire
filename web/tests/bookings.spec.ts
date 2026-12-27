@@ -98,8 +98,12 @@ test('staff book an item, move it, and cancel it', async ({ page, isMobile }) =>
     await page.mouse.down();
     await page.mouse.move(x(8), box.y + 10, { steps: 4 });
     await page.mouse.up();
+    // The board also has a part named after the item, so wait until it has gone.
+    await expect(page.getByRole('heading', { name: 'New booking' })).toBeVisible();
     await expect(page.getByLabel('Hammer drill', { exact: true })).toHaveValue(/.+/);
-    await expect(page.getByLabel('Collected')).toHaveValue(/T09:00$/);
+    const first = new Date(`${await page.getByLabel('Collected').inputValue()}Z`).getTime();
+    const last = new Date(`${await page.getByLabel('Back by').inputValue()}Z`).getTime();
+    expect((last - first) / 3_600_000).toBe(32); // 09:00 on one day to 17:00 on the next
   }
 });
 

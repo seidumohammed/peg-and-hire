@@ -119,10 +119,11 @@ function Calendar({ view, today, canBook }: { view: View; today: string; canBook
       if (drag?.unit === unitId) setDrag({ ...drag, end: Math.max(dayAt(event), drag.start) });
     },
     onPointerCancel: () => setDrag(null),
-    onPointerUp: () => {
+    onPointerUp: (event: PointerEvent<HTMLElement>) => {
       if (drag?.unit !== unitId) return;
       setDrag(null);
-      void navigate(`/bookings/new?model=${modelId}&unit=${unitId}&from=${dates[drag.start]}&to=${dates[drag.end]}`);
+      const end = Math.max(dayAt(event), drag.start);
+      void navigate(`/bookings/new?model=${modelId}&unit=${unitId}&from=${dates[drag.start]}&to=${dates[end]}`);
     },
   } : {};
 
