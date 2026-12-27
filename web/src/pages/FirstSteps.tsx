@@ -57,7 +57,7 @@ export function FirstSteps({ models, onAdd, onHide }: Props) {
           </li>
         ))}
       </ol>
-      <p className="mt-5 border-t border-line pt-4 text-quiet">Bookings are not ready yet. Everything you add now will be used by them.</p>
+      <p className="mt-5 border-t border-line pt-4 text-quiet">Once you have items, take bookings on the <Link to="/board" className="font-medium text-brand underline">Board</Link>.</p>
     </section>
   );
 }

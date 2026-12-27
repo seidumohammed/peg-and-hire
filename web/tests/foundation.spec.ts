@@ -1,39 +1,12 @@
-import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { checkPage, email, failOnErrors, password, signUp } from './helpers';
 
-const password = 'correct horse battery';
-const email = () => `t${crypto.randomUUID().replaceAll('-', '')}@example.com`;
-
-async function signUp(page: Page, address = email()) {
-  await page.goto('/sign-up');
-  await page.getByLabel('Shop name').fill('Harbour Tools');
-  await page.getByLabel('Currency').selectOption('GBP');
-  await page.getByLabel('Your name').fill('Ama Mensah');
-  await page.getByLabel('Email').fill(address);
-  await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Set up shop' }).click();
-  await expect(page.getByRole('heading', { name: 'Equipment', exact: true })).toBeVisible();
-}
-
-async function checkPage(page: Page) {
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual([]);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow, 'page is wider than the screen').toBeLessThanOrEqual(0);
-}
-
-/** Any script error, or a file blocked by the content policy, fails the test. */
-test.beforeEach(({ page }) => {
-  page.on('pageerror', (error) => { throw error; });
-  page.on('console', (message) => {
-    if (/Content Security Policy/.test(message.text())) throw new Error(message.text());
-  });
-});
+test.beforeEach(({ page }) => failOnErrors(page));
 
 test('an owner sets up a shop and adds equipment', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Every tool you hire out, in one list' })).toBeVisible();
-  await expect(page.getByText('You cannot take bookings yet.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'See what is free. Book it once.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Coming next' })).toBeVisible();
   await checkPage(page);
   await page.getByRole('link', { name: 'Set up your shop' }).click();
   await expect(page.getByRole('heading', { name: 'Set up your shop' })).toBeVisible();
@@ -104,6 +77,8 @@ test('an invited person joins, sees equipment and is signed out when removed', a
   await checkPage(other);
   await other.getByLabel('Choose a password').fill(password);
   await other.getByRole('button', { name: 'Join' }).click();
+  await expect(other.getByRole('heading', { name: 'Board', exact: true })).toBeVisible();
+  await other.getByRole('link', { name: 'Equipment', exact: true }).click();
   await expect(other.getByRole('heading', { name: 'Equipment', exact: true })).toBeVisible();
   await expect(other.getByRole('button', { name: 'Add equipment' })).toHaveCount(0);
   await expect(other.getByRole('link', { name: 'Staff' })).toHaveCount(0);
@@ -132,7 +107,7 @@ test('signing in works by keyboard alone, and signing out clears the shop', asyn
   await expect(page.getByRole('alert')).toHaveText('The email or password is wrong.');
   await page.getByLabel('Password').fill(password);
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Equipment', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Board', exact: true })).toBeVisible();
   await page.goBack();
   await page.goto('/equipment');
   await expect(page.getByText('Harbour Tools')).toBeVisible();

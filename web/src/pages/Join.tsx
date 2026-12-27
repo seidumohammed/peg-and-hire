@@ -24,7 +24,7 @@ export function JoinPage() {
     onSuccess: (person) => {
       queries.clear();
       queries.setQueryData(['me'], person);
-      void navigate('/equipment', { replace: true });
+      void navigate('/board', { replace: true });
     },
   });
   const submit = (event: FormEvent) => {

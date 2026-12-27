@@ -1,8 +1,8 @@
 # Peg & Hire
 
-A web application for small shops that hire out tools and cameras. Staff will see what is free, book it, hand it over, take it back and settle the bill.
+A web application for small shops that hire out tools and cameras. Staff see what is free and book it. Later stages add prices, handing over, returns and the bill.
 
-**Built so far (stage 1 of 8):** shop sign-up, staff accounts with three roles, full separation between shops, equipment and units. The booking calendar is next.
+**Built so far (stage 2 of 8):** shop sign-up, staff accounts with three roles, full separation between shops, equipment, and a booking board where the same item can never be booked twice. Prices are next.
 
 **Made with:** Java 25, Spring Boot 4.2, PostgreSQL 16, React 19, TypeScript and Tailwind CSS.
 
@@ -11,6 +11,7 @@ A web application for small shops that hire out tools and cameras. Staff will se
 | [PLAN.md](PLAN.md) | Product, competitors, costs, screens and stages |
 | [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md) | How the system works, with diagrams |
 | [docs/notes/stage-1.md](docs/notes/stage-1.md) | Problems met in stage 1 and how they were solved |
+| [docs/notes/stage-2.md](docs/notes/stage-2.md) | How double bookings are prevented, with test results |
 
 ## Run it on Windows
 
@@ -30,8 +31,8 @@ Then open http://localhost:8120. While changing the website, run `npm --prefix w
 
 | Command | What it checks |
 |---|---|
-| `scripts/mvn.sh test` | Accounts, equipment, shop separation and module rules, on a real PostgreSQL |
-| `npm --prefix web test` | Money formatting and reading |
+| `scripts/mvn.sh test` | Accounts, equipment, bookings, 200 people booking at once, shop separation and module rules, on a real PostgreSQL |
+| `npm --prefix web test` | Money, dates and times |
 | `npm --prefix web run e2e` | Main tasks in Chrome at computer and phone size, with accessibility checks. `scripts/run.sh` must be running |
 
 After changing the API, run `npm --prefix web run types` with the server running. The website then fails to build if it no longer matches the server.

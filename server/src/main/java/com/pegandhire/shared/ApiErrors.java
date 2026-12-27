@@ -23,7 +23,9 @@ class ApiErrors extends ResponseEntityExceptionHandler {
     private static final Map<String, String[]> RULES = Map.of(
             "staff_email_unique", new String[] {"email", "This email already has an account."},
             "model_name_unique", new String[] {"name", "You already have equipment with this name."},
-            "unit_code_unique", new String[] {"code", "Another item already uses this code."});
+            "unit_code_unique", new String[] {"code", "Another item already uses this code."},
+            "unit_calendar_no_overlap", new String[] {"items", "Someone just booked one of these items. Choose again."},
+            "booking_pkey", new String[] {null, "This booking could not be started. Please begin again."});
 
     @ExceptionHandler
     ProblemDetail refused(Refused refused) {

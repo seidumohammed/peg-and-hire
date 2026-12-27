@@ -22,7 +22,7 @@ export function SignInPage() {
     event.preventDefault();
     signIn.mutate();
   };
-  if (me.data) return <Navigate to="/equipment" replace />;
+  if (me.data) return <Navigate to="/board" replace />;
 
   return (
     <Entry title="Sign in" lead={<>New here? <Link to="/sign-up" className="font-medium text-brand underline">Set up your shop</Link></>}>

@@ -6,6 +6,7 @@ import com.pegandhire.shared.Refused;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -29,12 +30,15 @@ class Catalogue {
     private final Units units;
     private final JdbcClient jdbc;
     private final ActivityLog activity;
+    private final ApplicationEventPublisher events;
 
-    Catalogue(EquipmentModels models, Units units, JdbcClient jdbc, ActivityLog activity) {
+    Catalogue(EquipmentModels models, Units units, JdbcClient jdbc, ActivityLog activity,
+            ApplicationEventPublisher events) {
         this.models = models;
         this.units = units;
         this.jdbc = jdbc;
         this.activity = activity;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -91,6 +95,9 @@ class Catalogue {
             Unit.ServiceState state) {
         Unit unit = units.findByShopIdAndId(staff.shopId(), id).orElseThrow(Refused::notFound);
         checkVersion(unit.version(), version);
+        if (state != Unit.ServiceState.IN_SERVICE && unit.serviceState() == Unit.ServiceState.IN_SERVICE) {
+            events.publishEvent(new Stock.UnitLeavesService(staff.shopId(), unit.modelId(), id, unit.code()));
+        }
         unit.describe(clean(code), serialNumber, state);
         units.saveAndFlush(unit);
         activity.record(staff, "unit.changed", unit.code());

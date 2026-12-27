@@ -45,6 +45,10 @@ class Unit {
         return id;
     }
 
+    UUID modelId() {
+        return modelId;
+    }
+
     String code() {
         return code;
     }

@@ -7,7 +7,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 class WebsitePages {
 
-    @GetMapping({"/", "/sign-in", "/sign-up", "/join", "/equipment", "/equipment/{id}", "/staff"})
+    @GetMapping({"/", "/sign-in", "/sign-up", "/join", "/equipment", "/equipment/{id}", "/staff",
+            "/board", "/bookings", "/bookings/new", "/bookings/{id}", "/bookings/{id}/edit"})
     String app() {
         return "forward:/index.html";
     }

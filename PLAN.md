@@ -1,6 +1,6 @@
 # Peg & Hire: equipment rental system
 
-Status: approved on 26 December 2026. Stage 1 is built, on GitHub and passing its checks. It is not live yet.
+Status: approved on 26 December 2026. Stage 1 is live at https://peg-and-hire.onrender.com. Stage 2, the booking board, is built and tested.
 
 Peg & Hire helps a small shop that hires out equipment. Staff see what is free, book it, hand it over, take it back and settle the deposit. Customers can ask for a booking on the shop's own page.
 

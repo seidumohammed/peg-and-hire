@@ -13,6 +13,8 @@
   --color-brand-dark: #17452e;
   --color-free: #1f5a3c;
   --color-free-soft: #e2f0e6;
+  --color-booked: #1f4e85;
+  --color-booked-soft: #e3ecf7;
   --color-late: #a3271f;
   --color-late-soft: #fbe5e2;
   --color-idle: #5a5d55;
@@ -37,6 +39,12 @@
   background-color: #e9e2d3;
   background-image: radial-gradient(circle, #c9bfa9 2.5px, transparent 3px);
   background-size: 28px 28px;
+}
+
+/* Time to clean and check an item after a hire. */
+.striped {
+  background-image: repeating-linear-gradient(135deg, var(--color-booked) 0 1.5px, var(--color-booked-soft) 1.5px 6px);
+  opacity: 0.55;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -13,7 +13,10 @@ export function Problem({ error }: { error: unknown }) {
 }
 
 export const fieldErrors = (error: unknown): Record<string, string> =>
-  error instanceof ApiError ? (error.fields ?? {}) : {};
+  error instanceof ApiError
+    // A name such as "newCustomer.phone" belongs to the phone field.
+    ? Object.fromEntries(Object.entries(error.fields ?? {}).map(([name, text]) => [name.split('.').pop()!, text]))
+    : {};
 
 export function Loading() {
   return <p role="status" className="py-10 text-quiet">Loading…</p>;

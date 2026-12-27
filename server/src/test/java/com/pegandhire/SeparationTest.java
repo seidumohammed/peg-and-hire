@@ -77,7 +77,7 @@ class SeparationTest {
                 }
             }
         });
-        assertThat(checked).hasSizeGreaterThanOrEqualTo(9);
+        assertThat(checked).hasSizeGreaterThanOrEqualTo(20);
     }
 
     @Test

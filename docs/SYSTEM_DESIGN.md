@@ -112,7 +112,8 @@ To keep the diagram readable, it leaves out two things:
 | Two periods for one unit cannot overlap | Exclusion constraint on `unit_id` and `period` |
 | A unit can be out only once at a time | Unique index on `unit_id` where `back_at` is empty |
 | A unit code is unique within its shop | Unique index on `shop_id` and `code` |
-| A calendar row is a hold, a booking or a repair, never a mix | Check constraint |
+| A calendar row belongs to a booking or a repair, never both | Check constraint, added with repairs |
+| A hold has an end time and no customer. A booking has a number and a customer | Check constraint |
 | A record cannot link to another shop's record | Links include `shop_id` |
 | Payments, charges and deposit entries are not edited | The application's database user has no right to update or delete them |
 
@@ -142,7 +143,7 @@ To keep the diagram readable, it leaves out two things:
 2. A booking with several models locks them in a fixed order, so two bookings cannot block each other forever.
 3. The exclusion constraint is the final protection. It works even if the code has a mistake.
 4. If the database refuses because of a clash, the application tries again up to three times before answering "Just taken".
-5. Expired holds are removed inside the same transaction, because a constraint cannot look at the clock.
+5. A hold is a booking with the state `HELD`, kept for 15 minutes. Expired holds are removed inside the same transaction, because a constraint cannot look at the clock.
 
 ### A customer request becomes a booking
 
@@ -172,11 +173,13 @@ The API uses REST with JSON. It is described with OpenAPI, and the TypeScript ty
 
 | Action | Method and address | Who |
 |---|---|---|
-| Read the board | `GET /api/board?from=&to=` | Staff |
-| Find free units | `GET /api/availability?model=&from=&to=` | Staff |
+| Read the board | `GET /api/board?from=&days=` | Staff |
+| Find free units | `GET /api/availability?from=&to=` | Staff |
+| Keep items, or give them back | `PUT` or `DELETE /api/holds/{id}` | Counter, owner |
 | Work out a price | `POST /api/quotes` | Staff |
-| Create a booking | `POST /api/bookings` | Counter, owner |
-| Confirm or cancel | `POST /api/bookings/{id}/confirm` or `/cancel` | Counter, owner |
+| Turn a hold into a booking | `POST /api/bookings` | Counter, owner |
+| Change a booking | `PUT /api/bookings/{id}` | Counter, owner |
+| Confirm a request, or cancel | `POST /api/bookings/{id}/confirm` or `/cancel` | Counter, owner |
 | Hand over or take back | `POST /api/bookings/{id}/handovers` or `/returns` | Counter, owner |
 | Payment or deposit | `POST /api/bookings/{id}/payments` or `/deposit-entries` | Counter, owner |
 | Open or close a repair | `POST /api/repairs` or `/api/repairs/{id}/close` | Workshop, owner |
@@ -185,7 +188,7 @@ The API uses REST with JSON. It is described with OpenAPI, and the TypeScript ty
 
 | Rule | Detail |
 |---|---|
-| Pressing twice | Requests that create something carry an `Idempotency-Key`. A repeat returns the first answer |
+| Pressing twice | The browser chooses the number of a hold. Sending the same hold twice gives one booking. Payments will carry an `Idempotency-Key` |
 | Two people editing | A change carries the booking's version. An old version gets `409`, and the page shows what changed |
 | Errors | The standard problem format (RFC 9457), with a plain sentence for the user |
 | Long lists | Pages of 50, using a position marker instead of page numbers |

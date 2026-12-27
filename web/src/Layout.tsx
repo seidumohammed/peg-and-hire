@@ -22,10 +22,10 @@ export function Layout() {
     },
   });
 
-  if (me.isPending) return <main className="mx-auto max-w-5xl px-4"><Loading /></main>;
+  if (me.isPending) return <main className="mx-auto max-w-6xl px-4"><Loading /></main>;
   if (me.isError) {
     return (
-      <main className="mx-auto max-w-5xl space-y-4 p-4 py-10">
+      <main className="mx-auto max-w-6xl space-y-4 p-4 py-10">
         <Problem error={me.error} />
         <Button onClick={() => me.refetch()}>Try again</Button>
       </main>
@@ -37,9 +37,11 @@ export function Layout() {
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:bg-white focus:p-3">Skip to the page</a>
       <header className="border-b border-line bg-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-8 px-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 px-4">
           <p className="py-3 text-lg font-semibold">{me.data.shop.name}</p>
-          <nav aria-label="Main" className="order-last flex w-full gap-6 sm:order-none sm:w-auto">
+          <nav aria-label="Main" className="order-last flex w-full gap-5 sm:order-none sm:w-auto">
+            <NavLink to="/board" className={tab}>Board</NavLink>
+            {me.data.role !== 'WORKSHOP' && <NavLink to="/bookings" className={tab}>Bookings</NavLink>}
             <NavLink to="/equipment" className={tab}>Equipment</NavLink>
             {me.data.role === 'OWNER' && <NavLink to="/staff" className={tab}>Staff</NavLink>}
           </nav>
@@ -51,7 +53,7 @@ export function Layout() {
           </div>
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl px-4 py-8 outline-none">
+      <main id="main" tabIndex={-1} className="mx-auto max-w-6xl px-4 py-8 outline-none">
         <Problem error={signOut.error} />
         <Outlet context={me.data satisfies Me} />
       </main>

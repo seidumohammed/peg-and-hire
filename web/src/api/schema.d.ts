@@ -36,6 +36,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/holds/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["hold"];
+        post?: never;
+        delete: operations["release"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/customers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["changeCustomer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_1"];
+        put: operations["change_1"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/invitations": {
         parameters: {
             query?: never;
@@ -78,6 +126,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["addUnit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post: operations["book"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookings/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancel"];
         delete?: never;
         options?: never;
         head?: never;
@@ -171,7 +251,55 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_2"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["customers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["board"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["free"];
         put?: never;
         post?: never;
         delete?: never;
@@ -257,6 +385,84 @@ export interface components {
             version: number;
             units: components["schemas"]["UnitView"][];
         };
+        HoldRequest: {
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            items: components["schemas"]["WantedItem"][];
+        };
+        WantedItem: {
+            /** Format: uuid */
+            modelId: string;
+            /** Format: uuid */
+            unitId: string;
+        };
+        HoldView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: date-time */
+            keptUntil: string;
+            items: components["schemas"]["Item"][];
+        };
+        Item: {
+            /** Format: uuid */
+            modelId: string;
+            modelName: string;
+            unitId: string;
+            unitCode: string;
+        };
+        CustomerChange: {
+            /** Format: int64 */
+            version: number;
+            details: components["schemas"]["CustomerDetails"];
+        };
+        CustomerDetails: {
+            name: string;
+            phone: string;
+            /** Format: email */
+            email: string;
+        };
+        CustomerView: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            phone: string;
+            email: string;
+            /** Format: int64 */
+            version: number;
+        };
+        BookingChange: {
+            /** Format: int64 */
+            version: number;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            items: components["schemas"]["WantedItem"][];
+            note: string;
+        };
+        BookingView: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            number: number;
+            /** @enum {string} */
+            state: "HELD" | "CONFIRMED" | "CANCELLED";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            note: string;
+            /** Format: int64 */
+            version: number;
+            customer: components["schemas"]["CustomerView"];
+            items: components["schemas"]["Item"][];
+        };
         InviteRequest: {
             name: string;
             /** Format: email */
@@ -278,6 +484,18 @@ export interface components {
         NewUnit: {
             code: string;
             serialNumber: string;
+        };
+        BookingRequest: {
+            /** Format: uuid */
+            holdId: string;
+            /** Format: uuid */
+            customerId: string;
+            newCustomer: components["schemas"]["CustomerDetails"];
+            note: string;
+        };
+        Cancellation: {
+            /** Format: int64 */
+            version: number;
         };
         SignUpRequest: {
             shopName: string;
@@ -350,6 +568,76 @@ export interface components {
             unitsInService: number;
             /** Format: int64 */
             unitsTotal: number;
+        };
+        BookingPage: {
+            bookings: components["schemas"]["BookingRow"][];
+            more: boolean;
+        };
+        BookingRow: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            number: number;
+            /** @enum {string} */
+            state: "HELD" | "CONFIRMED" | "CANCELLED";
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            customer: string;
+            items: string;
+        };
+        BoardModel: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            units: components["schemas"]["BoardUnit"][];
+        };
+        BoardUnit: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+        };
+        BoardView: {
+            /** Format: date */
+            from: string;
+            /** Format: int32 */
+            days: number;
+            /** Format: date-time */
+            now: string;
+            /** Format: int32 */
+            goingOutToday: number;
+            /** Format: int32 */
+            comingBackToday: number;
+            models: components["schemas"]["BoardModel"][];
+            tags: components["schemas"]["Tag"][];
+        };
+        Tag: {
+            /** Format: uuid */
+            unitId: string;
+            /** Format: uuid */
+            bookingId: string;
+            held: boolean;
+            customer: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: date-time */
+            readyAt: string;
+        };
+        FreeModel: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int64 */
+            unitsInService: number;
+            free: components["schemas"]["FreeUnit"][];
+        };
+        FreeUnit: {
+            /** Format: uuid */
+            id: string;
+            code: string;
         };
     };
     responses: never;
@@ -430,6 +718,126 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ModelView"];
+                };
+            };
+        };
+    };
+    hold: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HoldRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HoldView"];
+                };
+            };
+        };
+    };
+    release: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    changeCustomer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerView"];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingView"];
+                };
+            };
+        };
+    };
+    change_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingChange"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingView"];
                 };
             };
         };
@@ -524,6 +932,80 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["UnitView"];
+                };
+            };
+        };
+    };
+    list_1: {
+        parameters: {
+            query?: {
+                show?: "COMING" | "EARLIER" | "CANCELLED";
+                search?: string;
+                after?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingPage"];
+                };
+            };
+        };
+    };
+    book: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingView"];
+                };
+            };
+        };
+    };
+    cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Cancellation"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BookingView"];
                 };
             };
         };
@@ -642,7 +1124,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -658,6 +1140,75 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["StaffList"];
+                };
+            };
+        };
+    };
+    customers: {
+        parameters: {
+            query: {
+                search: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CustomerView"][];
+                };
+            };
+        };
+    };
+    board: {
+        parameters: {
+            query?: {
+                from?: string;
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["BoardView"];
+                };
+            };
+        };
+    };
+    free: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                booking?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FreeModel"][];
                 };
             };
         };
